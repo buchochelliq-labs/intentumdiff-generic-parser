@@ -413,6 +413,32 @@ export!(GenericParser);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn compliance_process(source: &str) -> String {
+        GenericParser::process(source.to_string(), "generic".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        GenericParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("anything.xyz", "", "generic"),
+            ("Makefile.unknown", "", "generic"),
+            ("", "", ""),
+        ],
+        grammar_id: "generic",
+        language_ids: ["generic"],
+        samples: [
+            &GenericParser::example("generic".to_string()).old,
+            &GenericParser::example("generic".to_string()).new,
+        ],
+        exported_grammar_id: GenericParser::grammar_id,
+        exported_language_ids: GenericParser::language_ids,
+    }
     use crate::exports::intentdiff::plugin::parser::Guest;
     use intentumdiff_plugin_sdk::testing as t;
 
